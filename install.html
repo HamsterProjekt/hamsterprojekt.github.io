@@ -73,39 +73,49 @@
 
     <section id="repository" class="hp-container">
       <h2>2. Add the repository</h2>
-      <p>Do this once. Each command needs <code>sudo</code>.</p>
+      <p>Do this once. The package <code>hamsterprojekt-keyring</code> adds the repository and its signing key to apt.
+        After that, apt keeps both up to date like any other package.</p>
       <ol class="steps">
         <li>
-          <p>Make the folder for the signing keys:</p>
-          <pre><code>sudo install -d /etc/apt/keyrings</code></pre>
+          <p>Download the package:</p>
+          <pre><code>wget https://hamsterprojekt.github.io/apt/hamsterprojekt-keyring.deb</code></pre>
+          <p class="hp-muted small">Or download <a href="apt/hamsterprojekt-keyring.deb">hamsterprojekt-keyring.deb</a> in your browser
+            and open it with Discover.</p>
         </li>
         <li>
-          <p>Download the repository's public key:</p>
-          <pre><code>sudo curl -fsSLo /etc/apt/keyrings/hamsterprojekt.asc https://hamsterprojekt.github.io/apt/hamsterprojekt.asc</code></pre>
+          <p>Install it, then read the list of packages:</p>
+          <pre><code>sudo apt install ./hamsterprojekt-keyring.deb
+sudo apt update</code></pre>
         </li>
         <li>
           <p>Check the key. The fingerprint must be the one below:</p>
-          <pre><code>gpg --show-keys /etc/apt/keyrings/hamsterprojekt.asc</code></pre>
+          <pre><code>gpg --show-keys /usr/share/keyrings/hamsterprojekt-archive-keyring.gpg</code></pre>
           <pre class="expect" aria-label="Expected fingerprint">62EECC7973C692CD64C93460A0DD7E899F48E897</pre>
-          <p class="hp-muted small">If it is different, stop, delete the file and
-            <a href="https://github.com/HamsterProjekt/hamsterprojekt.github.io/issues">report it</a>.</p>
+          <p class="hp-muted small">If it is different, remove the package (<code>sudo apt remove hamsterprojekt-keyring</code>)
+            and <a href="https://github.com/HamsterProjekt/hamsterprojekt.github.io/issues">report it</a>.</p>
         </li>
-        <li>
-          <p>Add the repository as an apt source:</p>
-          <pre><code>sudo curl -fsSLo /etc/apt/sources.list.d/hamsterprojekt.sources https://hamsterprojekt.github.io/apt/hamsterprojekt.sources</code></pre>
-          <p class="hp-muted small">The file has five lines. It tells apt where the repository is, and to accept only packages
-            signed with this key:</p>
-          <pre class="file">Types: deb
+      </ol>
+      <p>The package installs two files:</p>
+      <ul>
+        <li><code>/usr/share/keyrings/hamsterprojekt-archive-keyring.gpg</code>: the public key the repository is signed with</li>
+        <li><code>/etc/apt/sources.list.d/hamsterprojekt.sources</code>: the apt source, which accepts only packages signed with that key:</li>
+      </ul>
+      <pre class="file">Types: deb
 URIs: https://hamsterprojekt.github.io/apt
 Suites: stable
 Components: main
-Signed-By: /etc/apt/keyrings/hamsterprojekt.asc</pre>
-        </li>
-        <li>
-          <p>Read the list of packages:</p>
-          <pre><code>sudo apt update</code></pre>
-        </li>
-      </ol>
+Signed-By: /usr/share/keyrings/hamsterprojekt-archive-keyring.gpg</pre>
+
+      <details class="manual">
+        <summary>Or set it up by hand, without the package</summary>
+        <p>These four commands put the same two things in place, but apt won't update the key for you.
+          Installing <code>hamsterprojekt-keyring</code> later replaces them.</p>
+        <pre><code>sudo install -d /etc/apt/keyrings
+sudo curl -fsSLo /etc/apt/keyrings/hamsterprojekt.asc https://hamsterprojekt.github.io/apt/hamsterprojekt.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/hamsterprojekt.sources https://hamsterprojekt.github.io/apt/hamsterprojekt.sources
+sudo apt update</code></pre>
+        <p>Check the key with <code>gpg --show-keys /etc/apt/keyrings/hamsterprojekt.asc</code>; the fingerprint is the same.</p>
+      </details>
     </section>
 
     <section id="packages" class="hp-container">
@@ -225,9 +235,12 @@ flatpak uninstall --unused</code></pre>
     <section id="uninstall" class="hp-container">
       <h2>8. Uninstalling</h2>
       <pre><code>sudo apt remove hamsterprojekt-plasma-widget hamsterprojekt-kde hamsterprojekt hamsterprojekt-service</code></pre>
-      <p>Your data stays in <code>~/.local/share/hamster</code>. To stop using the repository too:</p>
-      <pre><code>sudo rm /etc/apt/sources.list.d/hamsterprojekt.sources /etc/apt/keyrings/hamsterprojekt.asc
+      <p>Your data stays in <code>~/.local/share/hamster</code>. To stop using the repository too, remove the keyring
+        package. That removes the apt source and the key with it:</p>
+      <pre><code>sudo apt remove hamsterprojekt-keyring
 sudo apt update</code></pre>
+      <p class="hp-muted small">If you set up the repository by hand, delete its two files instead:
+        <code>sudo rm /etc/apt/sources.list.d/hamsterprojekt.sources /etc/apt/keyrings/hamsterprojekt.asc</code></p>
     </section>
 
     <section id="problems" class="hp-container">
@@ -265,8 +278,8 @@ HAMSTER_STORAGE=markdown /usr/libexec/hamster/hamster-service</code></pre>
 
         <dt><code>apt update</code> says the signature cannot be checked (<code>NO_PUBKEY</code>)</dt>
         <dd>
-          <p>The key file is missing or old. Download it again (step 2 of <a href="#repository">Add the repository</a>),
-            check its fingerprint, and run <code>sudo apt update</code>.</p>
+          <p>The key is missing or old. Download and install <code>hamsterprojekt-keyring.deb</code> again, as in
+            <a href="#repository">Add the repository</a>, check the fingerprint, and run <code>sudo apt update</code>.</p>
         </dd>
       </dl>
       <p>Still stuck? <a href="https://github.com/HamsterProjekt/hamster-kde/issues">Open an issue</a> with what you ran,

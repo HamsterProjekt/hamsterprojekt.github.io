@@ -117,3 +117,5 @@ pre.expect { border-left: 3px solid var(--hp-positive); overflow-wrap: anywhere;
   .toc ol { columns: 1; }
   .packages td:first-child { white-space: normal; overflow-wrap: anywhere; }
 }
+.manual { margin-top: var(--hp-space-4); border: 1px solid var(--hp-border); border-radius: var(--hp-radius-m); padding: var(--hp-space-2) var(--hp-space-3); }
+.manual summary { cursor: pointer; font-weight: 600; }

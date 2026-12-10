@@ -22,6 +22,10 @@ The site also serves HamsterProjekt's apt repository at
 releases of [hamster](https://github.com/HamsterProjekt/hamster) and
 [hamster-kde](https://github.com/HamsterProjekt/hamster-kde), builds the
 repository with `scripts/build-apt-repo.sh` and publishes it with the site.
+The script also builds `hamsterprojekt-keyring`, a package with the public
+key and the apt source, served as `apt/hamsterprojekt-keyring.deb` for the
+first install and in the repository for updates. Its version is the key's
+creation date, so it only changes when the key does.
 It runs on every push to `main`, every six hours, and when one of those
 repositories publishes a release.
 

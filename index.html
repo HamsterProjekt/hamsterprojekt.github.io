@@ -155,12 +155,11 @@
         <div class="hp-card">
           <h3>apt repository <span class="hp-muted">· recommended</span></h3>
           <p>Debian packages of the windows, the panel widget and the Hamster service, kept up to date by <code>apt upgrade</code>:</p>
-          <pre><code>sudo install -d /etc/apt/keyrings
-sudo curl -fsSLo /etc/apt/keyrings/hamsterprojekt.asc https://hamsterprojekt.github.io/apt/hamsterprojekt.asc
-sudo curl -fsSLo /etc/apt/sources.list.d/hamsterprojekt.sources https://hamsterprojekt.github.io/apt/hamsterprojekt.sources
+          <pre><code>wget https://hamsterprojekt.github.io/apt/hamsterprojekt-keyring.deb
+sudo apt install ./hamsterprojekt-keyring.deb
 sudo apt update
 sudo apt install hamsterprojekt-kde hamsterprojekt-plasma-widget</code></pre>
-          <p class="hp-muted small">Then add “HamsterProjekt Time Tracker” to a panel. Your files stay in <code>~/.local/share/hamster/markdown</code>. The <a href="install.html">guide</a> shows how to check the key, the other package choices and how to move from the Flatpak.</p>
+          <p class="hp-muted small">Then add “HamsterProjekt Time Tracker” to a panel. Your files stay in <code>~/.local/share/hamster/markdown</code>. The <a href="install.html">guide</a> shows what the keyring package does, how to check the key, the other package choices and how to move from the Flatpak.</p>
         </div>
         <div class="hp-card">
           <h3>From source <span class="hp-muted">· for development</span></h3>

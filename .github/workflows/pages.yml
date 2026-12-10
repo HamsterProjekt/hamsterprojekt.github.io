@@ -1,0 +1,69 @@
+# Publishes the website and HamsterProjekt's apt repository
+# (https://hamsterprojekt.github.io/apt) on GitHub Pages. The repository is
+# built from the .deb files of the latest releases of HamsterProjekt/hamster
+# and HamsterProjekt/hamster-kde (scripts/build-apt-repo.sh) and signed with
+# the APT_SIGNING_KEY secret (an armoured private key without passphrase).
+# Their release workflows start this one (with their APT_DISPATCH_TOKEN
+# secret); otherwise it runs every six hours.
+# Needs Settings → Pages → Source: GitHub Actions.
+name: Website and apt repository
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+# Read-only by default; the jobs that write ask for it themselves.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Download the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p debs
+          for repo in HamsterProjekt/hamster HamsterProjekt/hamster-kde; do
+              # the newest release that has packages (older ones had Flatpaks)
+              for tag in $(gh release list --repo "$repo" --limit 30 --json tagName --jq '.[].tagName'); do
+                  if gh release download "$tag" --repo "$repo" --pattern '*.deb' --dir debs 2>/dev/null; then
+                      echo "$repo: $tag"; break
+                  fi
+              done
+          done
+          ls debs
+      - name: Build the site and the repository
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          test -n "$APT_SIGNING_KEY" || { echo "::error::The APT_SIGNING_KEY secret is missing"; exit 1; }
+          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
+          export GPG_KEY_ID="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')"
+          mkdir -p _site
+          cp -r index.html install.html assets .nojekyll _site/
+          scripts/build-apt-repo.sh debs _site/apt
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b  # v4.0.0
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4.0.5

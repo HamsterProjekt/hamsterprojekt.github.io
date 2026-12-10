@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install HamsterProjekt</title>
+  <meta name="description" content="How to install HamsterProjekt on KDE Plasma 6 from its apt repository: add the repository, pick the packages, add the widget, update, move from the Flatpak and uninstall.">
+  <meta property="og:title" content="Install HamsterProjekt">
+  <meta property="og:description" content="Debian packages of the Hamster time tracker for KDE Plasma 6, from HamsterProjekt's own apt repository.">
+  <meta property="og:image" content="https://hamsterprojekt.github.io/assets/avatar.png">
+  <meta property="og:url" content="https://hamsterprojekt.github.io/install.html">
+  <link rel="icon" href="assets/logo/hamsterprojekt.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/hamsterprojekt.css">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="hp-header">
+    <a class="brand" href="./">
+      <img src="assets/logo/hamsterprojekt.svg" alt="">
+      <span class="hp-wordmark">Hamster<span>Projekt</span></span>
+    </a>
+    <nav>
+      <a href="./#features">Features</a>
+      <a href="./#markdown">Markdown</a>
+      <a href="install.html" aria-current="page">Install</a>
+      <a href="./#upstream">Upstream</a>
+      <a href="https://github.com/HamsterProjekt">GitHub</a>
+    </nav>
+    <button class="hp-button theme" id="theme" type="button" aria-label="Switch between light and dark">◐</button>
+  </header>
+
+  <main class="guide">
+    <section class="hp-container guide-head">
+      <h1>Install HamsterProjekt</h1>
+      <p class="lead">HamsterProjekt has its own apt repository with Debian packages. Add it once, and
+        <code>apt upgrade</code> keeps Hamster up to date with the rest of your system.</p>
+      <nav class="toc hp-card" aria-label="On this page">
+        <strong>On this page</strong>
+        <ol>
+          <li><a href="#before">Before you start</a></li>
+          <li><a href="#repository">Add the repository</a></li>
+          <li><a href="#packages">Install the packages</a></li>
+          <li><a href="#widget">Add the widget to a panel</a></li>
+          <li><a href="#updating">Updating</a></li>
+          <li><a href="#storage">Markdown or SQLite</a></li>
+          <li><a href="#flatpak">Moving from the Flatpak</a></li>
+          <li><a href="#uninstall">Uninstalling</a></li>
+          <li><a href="#problems">When something does not work</a></li>
+          <li><a href="#source">From source</a></li>
+        </ol>
+      </nav>
+    </section>
+
+    <section id="before" class="hp-container">
+      <h2>1. Before you start</h2>
+      <p>You need KDE Plasma 6 on a Debian-based system:</p>
+      <ul>
+        <li>Kubuntu 25.04 or newer (tested on 26.04)</li>
+        <li>KDE neon</li>
+        <li>Debian 13 with Plasma</li>
+      </ul>
+      <p>The packages work on amd64 and arm64.</p>
+      <p>If Hamster is already running from somewhere else, stop it first. Its files in
+        <code>~/.local/share</code> would hide those of the packages:</p>
+      <ul>
+        <li><strong>Installed from the source checkouts:</strong> run <code>./install.sh --uninstall</code> in your
+          <code>hamster-kde</code> checkout.</li>
+        <li><strong>Installed as the Flatpak:</strong> see <a href="#flatpak">Moving from the Flatpak</a>.</li>
+        <li><strong>The distribution's <code>hamster-time-tracker</code>:</strong> nothing to do. The packages replace it, and your
+          data in <code>~/.local/share/hamster</code> stays.</li>
+      </ul>
+    </section>
+
+    <section id="repository" class="hp-container">
+      <h2>2. Add the repository</h2>
+      <p>Do this once. Each command needs <code>sudo</code>.</p>
+      <ol class="steps">
+        <li>
+          <p>Make the folder for the signing keys:</p>
+          <pre><code>sudo install -d /etc/apt/keyrings</code></pre>
+        </li>
+        <li>
+          <p>Download the repository's public key:</p>
+          <pre><code>sudo curl -fsSLo /etc/apt/keyrings/hamsterprojekt.asc https://hamsterprojekt.github.io/apt/hamsterprojekt.asc</code></pre>
+        </li>
+        <li>
+          <p>Check the key. The fingerprint must be the one below:</p>
+          <pre><code>gpg --show-keys /etc/apt/keyrings/hamsterprojekt.asc</code></pre>
+          <pre class="expect" aria-label="Expected fingerprint">62EECC7973C692CD64C93460A0DD7E899F48E897</pre>
+          <p class="hp-muted small">If it is different, stop, delete the file and
+            <a href="https://github.com/HamsterProjekt/hamsterprojekt.github.io/issues">report it</a>.</p>
+        </li>
+        <li>
+          <p>Add the repository as an apt source:</p>
+          <pre><code>sudo curl -fsSLo /etc/apt/sources.list.d/hamsterprojekt.sources https://hamsterprojekt.github.io/apt/hamsterprojekt.sources</code></pre>
+          <p class="hp-muted small">The file has five lines. It tells apt where the repository is, and to accept only packages
+            signed with this key:</p>
+          <pre class="file">Types: deb
+URIs: https://hamsterprojekt.github.io/apt
+Suites: stable
+Components: main
+Signed-By: /etc/apt/keyrings/hamsterprojekt.asc</pre>
+        </li>
+        <li>
+          <p>Read the list of packages:</p>
+          <pre><code>sudo apt update</code></pre>
+        </li>
+      </ol>
+    </section>
+
+    <section id="packages" class="hp-container">
+      <h2>3. Install the packages</h2>
+      <p>There are four packages. Install the ones you need. apt adds <code>hamsterprojekt-service</code> by itself.</p>
+      <div class="table-wrap">
+        <table class="packages">
+          <thead>
+            <tr><th>Package</th><th>What it has</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>hamsterprojekt-kde</code></td>
+              <td>The Qt Quick / Kirigami windows: overview, edit, settings and reports. Your time is kept in Markdown files.</td></tr>
+            <tr><td><code>hamsterprojekt-plasma-widget</code></td>
+              <td>The Plasma panel widget. It shows the current activity and starts and stops tracking.</td></tr>
+            <tr><td><code>hamsterprojekt-service</code></td>
+              <td>The Hamster service, its storage and <code>hamster-mcp</code>. The others need it.</td></tr>
+            <tr><td><code>hamsterprojekt</code></td>
+              <td>Hamster's classic GTK windows and the <code>hamster</code> command, with the SQLite database.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Then pick one of these:</p>
+      <div class="cards">
+        <div class="hp-card">
+          <h3>Plasma, with the widget <span class="hp-muted">· most people</span></h3>
+          <pre><code>sudo apt install hamsterprojekt-kde hamsterprojekt-plasma-widget</code></pre>
+          <p class="hp-muted small">Qt windows, widget, Markdown files.</p>
+        </div>
+        <div class="hp-card">
+          <h3>Plasma, without the widget</h3>
+          <pre><code>sudo apt install --no-install-recommends hamsterprojekt-kde qml6-module-org-kde-desktop</code></pre>
+          <p class="hp-muted small">Qt windows only, started from the application menu.</p>
+        </div>
+        <div class="hp-card">
+          <h3>GTK windows, with the widget</h3>
+          <pre><code>sudo apt install hamsterprojekt hamsterprojekt-plasma-widget</code></pre>
+          <p class="hp-muted small">The widget opens Hamster's GTK windows; SQLite database.</p>
+        </div>
+        <div class="hp-card">
+          <h3>GTK windows only</h3>
+          <pre><code>sudo apt install hamsterprojekt</code></pre>
+          <p class="hp-muted small">Hamster as you know it, under its new names.</p>
+        </div>
+      </div>
+      <p><code>hamsterprojekt-kde</code> and <code>hamsterprojekt</code> start the same service, so only one of them can be
+        installed. Installing one removes the other; the widget stays, and your data stays.</p>
+    </section>
+
+    <section id="widget" class="hp-container">
+      <h2>4. Add the widget to a panel</h2>
+      <ol class="steps">
+        <li><p>Right-click the panel and choose <strong>Add Widgets…</strong>.</p></li>
+        <li><p>Search for <strong>HamsterProjekt Time Tracker</strong> and drag it onto the panel.</p></li>
+        <li><p>Click it, type an activity such as <code>coding@work, login bug, #backend</code> and press Enter.</p></li>
+      </ol>
+      <p>If the widget is not in the list yet, log out and in again, or restart the Plasma shell:</p>
+      <pre><code>systemctl --user restart plasma-plasmashell.service</code></pre>
+      <p>You don't need to start anything else. D-Bus starts the Hamster service when the widget or the windows need it.
+        With <code>hamsterprojekt-kde</code> your time goes to <code>~/.local/share/hamster/markdown</code>.
+        To keep the files somewhere else, such as a synchronised folder, choose it in
+        <strong>Tracking Settings → Storage</strong>.</p>
+    </section>
+
+    <section id="updating" class="hp-container">
+      <h2>5. Updating</h2>
+      <p>Updates come with your other system updates, in Discover or with:</p>
+      <pre><code>sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+      <p>Every change merged into HamsterProjekt is published within minutes, at the latest within six hours. After an update, restart the
+        Plasma shell (or log out and in) to load the new widget, and close the Hamster windows so they start again.</p>
+    </section>
+
+    <section id="storage" class="hp-container">
+      <h2>6. Markdown or SQLite</h2>
+      <p>The storage follows the package: Markdown with <code>hamsterprojekt-kde</code>, SQLite with
+        <code>hamsterprojekt</code>. The two keep separate data, and neither is converted into the other.</p>
+      <p>To use the Qt windows with SQLite instead, don't edit the installed file, because an update would undo it.
+        Make your own copy in your home folder, which comes first:</p>
+      <pre><code>mkdir -p ~/.local/share/dbus-1/services
+printf '[D-BUS Service]\nName=io.github.HamsterProjekt.Hamster\nExec=/usr/libexec/hamster/hamster-service\n' \
+  &gt; ~/.local/share/dbus-1/services/io.github.HamsterProjekt.Hamster.service
+pkill -f hamster-service</code></pre>
+      <p>To go back to Markdown, delete that file and run <code>pkill -f hamster-service</code> again. D-Bus starts the
+        service with the right storage the next time it is needed.</p>
+    </section>
+
+    <section id="flatpak" class="hp-container">
+      <h2>7. Moving from the Flatpak</h2>
+      <p>The Flatpak <code>io.github.HamsterProjekt.HamsterKDE</code> is no longer built. The packages replace it and use
+        far less disk space.</p>
+      <ol class="steps">
+        <li>
+          <p>Copy your Markdown files out of the Flatpak's folder. Skip this if you had chosen your own folder in the
+            tracking settings.</p>
+          <pre><code>mkdir -p ~/.local/share/hamster
+cp -a ~/.var/app/io.github.HamsterProjekt.HamsterKDE/data/hamster/markdown ~/.local/share/hamster/</code></pre>
+        </li>
+        <li>
+          <p>Remove the widget and the D-Bus files the Flatpak installed for your user. They start Hamster with
+            <code>flatpak run</code>, and would hide those of the packages:</p>
+          <pre><code>rm -rf ~/.local/share/plasma/plasmoids/io.github.HamsterProjekt.plasmoid
+rm -f ~/.local/share/dbus-1/services/io.github.HamsterProjekt.Hamster.service \
+      ~/.local/share/dbus-1/services/io.github.HamsterProjekt.Hamster.WindowServer.service</code></pre>
+        </li>
+        <li>
+          <p>Remove the Flatpak, and the runtime it no longer needs:</p>
+          <pre><code>flatpak uninstall io.github.HamsterProjekt.HamsterKDE
+flatpak uninstall --unused</code></pre>
+        </li>
+        <li><p><a href="#repository">Add the repository</a> and <a href="#packages">install the packages</a>.
+          The Flatpak kept its tracking settings to itself, so set them again. If your files are in a folder of your
+          own, choose it under <strong>Storage</strong>.</p></li>
+      </ol>
+    </section>
+
+    <section id="uninstall" class="hp-container">
+      <h2>8. Uninstalling</h2>
+      <pre><code>sudo apt remove hamsterprojekt-plasma-widget hamsterprojekt-kde hamsterprojekt hamsterprojekt-service</code></pre>
+      <p>Your data stays in <code>~/.local/share/hamster</code>. To stop using the repository too:</p>
+      <pre><code>sudo rm /etc/apt/sources.list.d/hamsterprojekt.sources /etc/apt/keyrings/hamsterprojekt.asc
+sudo apt update</code></pre>
+    </section>
+
+    <section id="problems" class="hp-container">
+      <h2>9. When something does not work</h2>
+      <dl class="problems">
+        <dt>The widget is not in the list of widgets</dt>
+        <dd>
+          <p>Check that it is installed, then restart the Plasma shell:</p>
+          <pre><code>kpackagetool6 --type Plasma/Applet --list | grep -i hamster
+systemctl --user restart plasma-plasmashell.service</code></pre>
+        </dd>
+
+        <dt>Old activities show up, or the wrong windows open</dt>
+        <dd>
+          <p>Another Hamster is answering: from the source checkouts, the Flatpak, or a file in
+            <code>~/.local/share/dbus-1/services</code>. See which program it is:</p>
+          <pre><code>busctl --user status io.github.HamsterProjekt.Hamster | grep -E 'PID|CommandLine'</code></pre>
+          <p>Remove that installation as in <a href="#before">Before you start</a>, then run <code>pkill -f hamster-service</code>.</p>
+        </dd>
+
+        <dt>The widget stays empty, or nothing is saved</dt>
+        <dd>
+          <p>Run the service by hand and read what it prints:</p>
+          <pre><code>pkill -f hamster-service
+HAMSTER_STORAGE=markdown /usr/libexec/hamster/hamster-service</code></pre>
+          <p>It refuses to start when the folder for the Markdown files cannot be created, for instance on a drive
+            that is not mounted.</p>
+        </dd>
+
+        <dt>A window does not open</dt>
+        <dd>
+          <p>Start it from a terminal to see the error:</p>
+          <pre><code>hamster-kde</code></pre>
+        </dd>
+
+        <dt><code>apt update</code> says the signature cannot be checked (<code>NO_PUBKEY</code>)</dt>
+        <dd>
+          <p>The key file is missing or old. Download it again (step 2 of <a href="#repository">Add the repository</a>),
+            check its fingerprint, and run <code>sudo apt update</code>.</p>
+        </dd>
+      </dl>
+      <p>Still stuck? <a href="https://github.com/HamsterProjekt/hamster-kde/issues">Open an issue</a> with what you ran,
+        what it printed, and your distribution.</p>
+    </section>
+
+    <section id="source" class="hp-container">
+      <h2>10. From source</h2>
+      <p>To work on HamsterProjekt, or on a system without apt, run it from two git checkouts. It installs for your user only:</p>
+      <pre><code>git clone https://github.com/HamsterProjekt/hamster.git ~/projects/hamster
+git clone https://github.com/HamsterProjekt/hamster-kde.git ~/projects/hamster-kde
+cd ~/projects/hamster-kde &amp;&amp; ./install.sh</code></pre>
+      <p>It needs PyQt6, Kirigami and PyGObject first. The
+        <a href="https://github.com/HamsterProjekt/hamster-kde/blob/main/INSTALL.md#from-the-source-checkouts">installation guide</a>
+        lists the packages per distribution.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="hp-container">
+      <span class="hp-wordmark small">Hamster<span>Projekt</span></span>
+      <span class="hp-muted">· GNU GPL v3 ·
+        <a href="https://github.com/HamsterProjekt">GitHub</a> ·
+        <a href="https://github.com/HamsterProjekt/hamster-kde/issues">Report a bug</a></span>
+    </div>
+  </footer>
+
+  <script>
+    // Light/dark toggle; remembers the choice, otherwise follows the system.
+    (function () {
+      var root = document.documentElement, key = 'hp-theme', saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      if (saved) root.dataset.theme = saved;
+      document.getElementById('theme').addEventListener('click', function () {
+        var dark = root.dataset.theme
+          ? root.dataset.theme === 'dark'
+          : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try { localStorage.setItem(key, root.dataset.theme); } catch (e) {}
+      });
+    })();
+
+    // A copy button on every command block.
+    document.querySelectorAll('pre > code').forEach(function (code) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'hp-button copy';
+      button.textContent = 'Copy';
+      button.addEventListener('click', function () {
+        navigator.clipboard.writeText(code.innerText.trim()).then(function () {
+          button.textContent = 'Copied';
+          setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+        });
+      });
+      code.parentNode.classList.add('has-copy');
+      code.parentNode.appendChild(button);
+    });
+  </script>
+</body>
+</html>

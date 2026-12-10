@@ -82,3 +82,38 @@ footer .hp-wordmark.small { font-size: 1em; }
 }
 
 pre.file { white-space: pre-wrap; font-size: 0.9em; }
+
+/* Install guide */
+.guide-head h1 { margin-top: 0; }
+.toc { margin-top: var(--hp-space-4); }
+.toc ol { columns: 2; column-gap: var(--hp-space-5); margin: var(--hp-space-2) 0 0; padding-left: 1.4em; }
+.guide section { padding-top: 8px; padding-bottom: 8px; }
+.guide h2 { border-bottom: 1px solid var(--hp-border); padding-bottom: var(--hp-space-2); }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps > li { counter-increment: step; position: relative; padding-left: 40px; margin-bottom: var(--hp-space-3); min-width: 0; }
+.steps > li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0.9em;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--hp-accent); color: var(--hp-accent-text);
+  font-weight: 600; font-size: 0.9em;
+  display: flex; align-items: center; justify-content: center;
+}
+.steps > li > p:first-child { margin-top: var(--hp-space-3); }
+pre.has-copy { position: relative; padding-right: 72px; }
+pre .copy { position: absolute; top: 6px; right: 6px; padding: 2px 8px; font-family: inherit; font-size: 0.8em; }
+pre.expect { border-left: 3px solid var(--hp-positive); overflow-wrap: anywhere; white-space: pre-wrap; }
+.table-wrap { overflow-x: auto; }
+.packages { width: 100%; border-collapse: collapse; margin: var(--hp-space-3) 0; }
+.packages th, .packages td { text-align: left; vertical-align: top; padding: var(--hp-space-2) var(--hp-space-3); border-bottom: 1px solid var(--hp-border); }
+.packages th { color: var(--hp-text-muted); font-weight: 600; }
+.packages td:first-child { white-space: nowrap; }
+.problems dt { font-weight: 600; margin-top: var(--hp-space-4); }
+.problems dd { margin-left: 0; }
+.hp-header nav a[aria-current="page"] { color: var(--hp-link); font-weight: 600; }
+.guide pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.guide .cards { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+@media (max-width: 780px) {
+  .toc ol { columns: 1; }
+  .packages td:first-child { white-space: normal; overflow-wrap: anywhere; }
+}

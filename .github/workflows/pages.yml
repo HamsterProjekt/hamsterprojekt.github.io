@@ -49,7 +49,7 @@ jobs:
           printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
           export GPG_KEY_ID="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')"
           mkdir -p _site
-          cp -r index.html assets .nojekyll _site/
+          cp -r index.html install.html assets .nojekyll _site/
           scripts/build-apt-repo.sh debs _site/apt
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b  # v4.0.0
         with:

@@ -114,8 +114,8 @@
         <div class="hp-feature">
           <img src="assets/features/install.svg" alt="">
           <div><h3>Easy to install</h3>
-            <p>A Flatpak with the widget next to it, or two git checkouts and one script.
-              Everything goes under your home directory.</p></div>
+            <p>Three Debian packages from our own apt repository, or two git checkouts
+              and one script.</p></div>
         </div>
         <div class="hp-feature">
           <img src="assets/features/upstream.svg" alt="">
@@ -150,20 +150,20 @@
 
     <section id="install" class="hp-container">
       <h2>Install</h2>
-      <p>For KDE Plasma 6; the guide has the packages for Kubuntu, KDE neon and Debian. Pick one way:</p>
+      <p>For KDE Plasma 6; the packages need Kubuntu 25.04 or newer, KDE neon, or Debian 13. Pick one way:</p>
       <div class="cards">
         <div class="hp-card">
-          <h3>Flatpak <span class="hp-muted">· quickest</span></h3>
-          <p>The windows and the Markdown backend in a sandbox, plus the panel widget. Download the latest release:</p>
-          <pre><code>for f in hamster-kde.flatpak hamster-kde.plasmoid install-flatpak-widget.sh; do
-  wget -N "https://github.com/HamsterProjekt/hamster-kde/releases/latest/download/$f"
-done
-flatpak install --user hamster-kde.flatpak
-sh install-flatpak-widget.sh</code></pre>
-          <p class="hp-muted small">Then add “Hamster Time Tracker” to a panel. The Flatpak keeps its files under <code>~/.var/app/</code>.</p>
+          <h3>apt repository <span class="hp-muted">· recommended</span></h3>
+          <p>Debian packages of the windows, the panel widget and the Hamster service, kept up to date by <code>apt upgrade</code>:</p>
+          <pre><code>sudo install -d /etc/apt/keyrings
+sudo curl -fsSLo /etc/apt/keyrings/hamsterprojekt.asc https://hamsterprojekt.github.io/apt/hamsterprojekt.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/hamsterprojekt.sources https://hamsterprojekt.github.io/apt/hamsterprojekt.sources
+sudo apt update
+sudo apt install hamsterprojekt-kde hamsterprojekt-plasma-widget</code></pre>
+          <p class="hp-muted small">Then add “HamsterProjekt Time Tracker” to a panel. Your files stay in <code>~/.local/share/hamster/markdown</code>.</p>
         </div>
         <div class="hp-card">
-          <h3>From source <span class="hp-muted">· recommended</span></h3>
+          <h3>From source <span class="hp-muted">· for development</span></h3>
           <p>Widget, windows and backend, running from two git checkouts and updated with <code>git pull</code>:</p>
           <pre><code>git clone https://github.com/HamsterProjekt/hamster.git ~/projects/hamster
 git clone https://github.com/HamsterProjekt/hamster-kde.git ~/projects/hamster-kde

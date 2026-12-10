@@ -215,6 +215,19 @@ pkill -f hamster-service</code></pre>
 cp -a ~/.var/app/io.github.HamsterProjekt.HamsterKDE/data/hamster/markdown ~/.local/share/hamster/</code></pre>
         </li>
         <li>
+          <p>Copy your tracking settings out of the Flatpak. It kept them to itself, so without this the packages use
+            the default folder and you see no activities. The command copies every setting you changed, your own
+            Markdown folder included:</p>
+          <pre><code>sed -n '/^\[io\/github\/HamsterProjekt\/Hamster\]$/,/^\[/{/=/p}' \
+    ~/.var/app/io.github.HamsterProjekt.HamsterKDE/config/glib-2.0/settings/keyfile |
+  while IFS='=' read -r key value; do
+    gsettings set io.github.HamsterProjekt.Hamster "$key" "$value"
+  done</code></pre>
+          <p>It prints nothing. Check the folder with:</p>
+          <pre><code>gsettings get io.github.HamsterProjekt.Hamster markdown-directory</code></pre>
+          <p>An empty value (<code>''</code>) means the default folder, <code>~/.local/share/hamster/markdown</code>.</p>
+        </li>
+        <li>
           <p>Remove the widget and the D-Bus files the Flatpak installed for your user. They start Hamster with
             <code>flatpak run</code>, and would hide those of the packages:</p>
           <pre><code>rm -rf ~/.local/share/plasma/plasmoids/io.github.HamsterProjekt.plasmoid
@@ -226,9 +239,7 @@ rm -f ~/.local/share/dbus-1/services/io.github.HamsterProjekt.Hamster.service \
           <pre><code>flatpak uninstall io.github.HamsterProjekt.HamsterKDE
 flatpak uninstall --unused</code></pre>
         </li>
-        <li><p><a href="#repository">Add the repository</a> and <a href="#packages">install the packages</a>.
-          The Flatpak kept its tracking settings to itself, so set them again. If your files are in a folder of your
-          own, choose it under <strong>Storage</strong>.</p></li>
+        <li><p><a href="#repository">Add the repository</a> and <a href="#packages">install the packages</a>.</p></li>
       </ol>
     </section>
 
@@ -259,6 +270,27 @@ systemctl --user restart plasma-plasmashell.service</code></pre>
             <code>~/.local/share/dbus-1/services</code>. See which program it is:</p>
           <pre><code>busctl --user status io.github.HamsterProjekt.Hamster | grep -E 'PID|CommandLine'</code></pre>
           <p>Remove that installation as in <a href="#before">Before you start</a>, then run <code>pkill -f hamster-service</code>.</p>
+        </dd>
+
+        <dt>The window says <code>Process io.github.HamsterProjekt.Hamster exited with status 1</code></dt>
+        <dd>
+          <p>D-Bus could not start the service. Usually an old file in <code>~/.local/share/dbus-1/services</code>
+            still starts the removed Flatpak. These files take priority over the packages' files. Look for them:</p>
+          <pre><code>grep -H Exec ~/.local/share/dbus-1/services/io.github.HamsterProjekt.*</code></pre>
+          <p>If one says <code>flatpak run</code>, remove it as in <a href="#flatpak">Moving from the Flatpak</a>,
+            step 3. Then copy your settings as in step 2, and open the window again. Otherwise read the error in the
+            log:</p>
+          <pre><code>journalctl --user -b | grep io.github.HamsterProjekt.Hamster</code></pre>
+        </dd>
+
+        <dt>The activities you had are gone</dt>
+        <dd>
+          <p>The service is reading another folder than before. See which one:</p>
+          <pre><code>gdbus call --session --dest io.github.HamsterProjekt.Hamster \
+  --object-path /io/github/HamsterProjekt/Hamster \
+  --method io.github.HamsterProjekt.Hamster.GetStorage</code></pre>
+          <p>Coming from the Flatpak, copy its settings as in <a href="#flatpak">Moving from the Flatpak</a>, step 2.
+            Otherwise choose your folder under <strong>Storage</strong> in the tracking settings.</p>
         </dd>
 
         <dt>The widget stays empty, or nothing is saved</dt>
